@@ -7,14 +7,29 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and builds
 node_modules
 dist
 dist-ssr
 dev-dist
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
 *.local
+
+# Videos and heavy promo assets
+videos/
+/videos
+
+# AI, agent memories and tooling cache
 .codegraph
 .agents
+.serena
 scripts
+bun.lockb
+supabase/.temp
 
 # Editor directories and files
 .vscode/*

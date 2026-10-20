@@ -65,8 +65,8 @@ import { CookingTimerWidget } from "@/components/recipe/CookingTimerWidget";
 import { RecipeJournalSection } from "@/components/recipe/RecipeJournalSection";
 import { PrintableRecipeSheet } from "@/components/recipe/PrintableRecipeSheet";
 import { ShareRecipeModal } from "@/components/recipe/ShareRecipeModal";
-import { PreparationPhotoCard } from "@/components/recipes/PreparationPhotoCard";
-import { RecipePhotoLightbox } from "@/components/recipes/RecipePhotoLightbox";
+import { PreparationPhotoCard } from "@/components/recipe/PreparationPhotoCard";
+import { RecipePhotoLightbox } from "@/components/recipe/RecipePhotoLightbox";
 import { findIngredientSubstitution } from "@/lib/ingredient-substitutions";
 import { segmentTextWithDurations } from "@/lib/cooking-timer";
 
