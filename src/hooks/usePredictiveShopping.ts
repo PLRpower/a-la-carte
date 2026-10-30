@@ -9,7 +9,7 @@ import {
 import { useToast } from "./use-toast";
 
 export const usePredictiveShopping = () => {
-  const { items, addSmartItem } = useShoppingList();
+  const { items, addSmartItem, addItems } = useShoppingList();
   const { stock } = useStock();
   const { toast } = useToast();
 
@@ -54,17 +54,26 @@ export const usePredictiveShopping = () => {
   const addAllSuggestions = useCallback(async () => {
     if (suggestions.length === 0) return;
 
-    let addedCount = 0;
-    for (const suggestion of suggestions) {
-      const { error } = await addSmartItem(suggestion.name);
-      if (!error) addedCount++;
-    }
+    const itemsToAdd = suggestions.map((s) => ({
+      name: s.name,
+      quantity: 1,
+    }));
 
-    toast({
-      title: "Suggestions ajoutées",
-      description: `${addedCount} article(s) ajouté(s) à votre liste.`,
-    });
-  }, [suggestions, addSmartItem, toast]);
+    const { error } = await addItems(itemsToAdd);
+
+    if (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'ajouter les suggestions.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Suggestions ajoutées",
+        description: `${itemsToAdd.length} article(s) ajouté(s) à votre liste.`,
+      });
+    }
+  }, [suggestions, addItems, toast]);
 
   const dismissSuggestion = useCallback((name: string) => {
     setDismissedNames((prev) => [...prev, name.toLowerCase()]);

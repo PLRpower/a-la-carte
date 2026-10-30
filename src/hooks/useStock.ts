@@ -1,18 +1,17 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Stock, StockWithIngredient, MeasurementUnit } from '@/types/database';
 import { useAuth } from './useAuth';
 
+const STOCK_QUERY_KEY = ['stock'] as const;
+
 export const useStock = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  // Use a shared query key since data is shared
-  const queryKey = useMemo(() => ['stock'], []);
-
   const { data: stock = [], isLoading: loading, error } = useQuery({
-    queryKey,
+    queryKey: STOCK_QUERY_KEY,
     queryFn: async () => {
       if (!user) return [];
 
@@ -43,7 +42,7 @@ export const useStock = () => {
           // No filter by user_id
         },
         () => {
-          queryClient.invalidateQueries({ queryKey });
+          queryClient.invalidateQueries({ queryKey: STOCK_QUERY_KEY });
         }
       )
       .subscribe();
@@ -51,7 +50,7 @@ export const useStock = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, queryClient, queryKey]);
+  }, [user, queryClient]);
 
   const addStockMutation = useMutation({
     mutationFn: async ({

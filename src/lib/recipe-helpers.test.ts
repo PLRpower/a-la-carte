@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { saveRecipeIngredients } from './recipe-helpers';
 import { supabase } from '@/integrations/supabase/client';
+import { Ingredient } from '@/types/database';
 import * as ingredientParser from './ingredient-parser';
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -19,9 +20,8 @@ describe('saveRecipeIngredients', () => {
         vi.clearAllMocks();
 
         // Setup default mock implementation for supabase
-        const fromMock = vi.fn().mockReturnThis();
         const insertMock = vi.fn().mockResolvedValue({ error: null });
-        (supabase.from as any).mockReturnValue({
+        (supabase.from as unknown as { mockReturnValue: (val: unknown) => void }).mockReturnValue({
             insert: insertMock,
         });
     });
@@ -35,12 +35,12 @@ describe('saveRecipeIngredients', () => {
             return { name: 'farine', quantity: 200, unit: 'g' };
         });
 
-        vi.mocked(ingredientParser.findBestIngredientMatch).mockImplementation((name, list) => {
-            if (name === 'oeuf') return { id: '1', name: 'oeuf' } as any;
+        vi.mocked(ingredientParser.findBestIngredientMatch).mockImplementation((name) => {
+            if (name === 'oeuf') return { id: '1', name: 'oeuf' } as unknown as Ingredient;
             return null;
         });
 
-        await saveRecipeIngredients('recipe-id', ingredientsText, allIngredients as any);
+        await saveRecipeIngredients('recipe-id', ingredientsText, allIngredients as unknown as Ingredient[]);
 
         const fromMock = supabase.from;
         const insertMock = supabase.from('recipe_ingredients').insert;
@@ -73,7 +73,7 @@ describe('saveRecipeIngredients', () => {
         vi.mocked(ingredientParser.findBestIngredientMatch).mockReturnValue(null);
 
         // Call with undefined just in case
-        await expect(saveRecipeIngredients('recipe-id', ingredientsText, undefined as any)).resolves.not.toThrow();
+        await expect(saveRecipeIngredients('recipe-id', ingredientsText, undefined as unknown as Ingredient[])).resolves.not.toThrow();
     });
 });
 

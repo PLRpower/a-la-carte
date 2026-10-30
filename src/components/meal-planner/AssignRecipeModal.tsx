@@ -15,13 +15,10 @@ import { CATALOG_RECIPES, CatalogRecipe } from "@/data/recipesCatalog";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useRecipes } from "@/hooks/useRecipes";
 import { useStock } from "@/hooks/useStock";
-import { analyzeRecipeStock } from "@/lib/stock-matching";
+import { analyzeRecipeStock, RecipeIngredientLike } from "@/lib/stock-matching";
 import { 
   Search, 
   Clock, 
-  ChefHat, 
-  Check, 
-  Sparkles, 
   Utensils, 
   BookOpen, 
   Compass, 
@@ -46,7 +43,6 @@ interface AssignRecipeModalProps {
 export const AssignRecipeModal: React.FC<AssignRecipeModalProps> = ({
   open,
   onOpenChange,
-  targetDateKey,
   targetDayName,
   targetSlot,
   onAssignRecipe,
@@ -158,7 +154,7 @@ export const AssignRecipeModal: React.FC<AssignRecipeModalProps> = ({
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(v: any) => setActiveTab(v)} className="flex-1 flex flex-col min-h-0 pt-2">
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "carnet" | "catalog" | "custom")} className="flex-1 flex flex-col min-h-0 pt-2">
           <TabsList className="grid grid-cols-3 w-full mb-3">
             <TabsTrigger value="carnet" className="text-xs flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
@@ -223,7 +219,7 @@ export const AssignRecipeModal: React.FC<AssignRecipeModalProps> = ({
             ) : (
               filteredUserRecipes.map((recipe) => {
                 const analysis = recipe.ingredients
-                  ? analyzeRecipeStock(recipe.ingredients as any, stock, servings / (recipe.servings || 2))
+                  ? analyzeRecipeStock(recipe.ingredients as unknown as RecipeIngredientLike[], stock, servings / (recipe.servings || 2))
                   : null;
 
                 return (
@@ -278,7 +274,7 @@ export const AssignRecipeModal: React.FC<AssignRecipeModalProps> = ({
           <TabsContent value="catalog" className="flex-1 overflow-y-auto pr-1 space-y-2 min-h-0 mt-0">
             {filteredCatalogRecipes.slice(0, 30).map((recipe) => {
               const analysis = recipe.ingredients
-                ? analyzeRecipeStock(recipe.ingredients as any, stock, servings / (recipe.servings || 2))
+                ? analyzeRecipeStock(recipe.ingredients as unknown as RecipeIngredientLike[], stock, servings / (recipe.servings || 2))
                 : null;
 
               return (

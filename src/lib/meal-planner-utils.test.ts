@@ -6,7 +6,7 @@ import {
   generateBatchCookingSession,
   generateSmartWeekPlan
 } from "./meal-planner-utils";
-import { MealPlanWithRecipe, StockWithIngredient } from "@/types/database";
+import { MealPlanWithRecipe, StockWithIngredient, MealPlanRecipeSnapshot } from "@/types/database";
 
 describe("meal-planner-utils", () => {
   it("getWeekDates returns exactly 7 days starting from Monday", () => {
@@ -149,7 +149,7 @@ describe("meal-planner-utils", () => {
       }
     ];
 
-    const session = generateBatchCookingSession(recipes as any);
+    const session = generateBatchCookingSession(recipes as unknown as MealPlanRecipeSnapshot[]);
     expect(session.tasks).toHaveLength(5);
     expect(session.savedMinutes).toBeGreaterThan(0);
     expect(session.storageAdvice).toHaveLength(3);

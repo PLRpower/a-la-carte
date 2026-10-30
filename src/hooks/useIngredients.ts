@@ -2,11 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Ingredient, IngredientCategory } from '@/types/database';
 
+export const INGREDIENTS_QUERY_KEY = ['ingredients'] as const;
+
 export const useIngredients = () => {
   const queryClient = useQueryClient();
 
   const { data: ingredients = [], isLoading: loading, error } = useQuery({
-    queryKey: ['ingredients'],
+    queryKey: INGREDIENTS_QUERY_KEY,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ingredients')
@@ -48,7 +50,7 @@ export const useIngredients = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ingredients'] });
+      queryClient.invalidateQueries({ queryKey: INGREDIENTS_QUERY_KEY });
     },
   });
 
@@ -67,6 +69,6 @@ export const useIngredients = () => {
     error: error as Error | null,
     searchIngredients,
     getOrCreateIngredient,
-    refetch: () => queryClient.invalidateQueries({ queryKey: ['ingredients'] })
+    refetch: () => queryClient.invalidateQueries({ queryKey: INGREDIENTS_QUERY_KEY })
   };
 };

@@ -8,6 +8,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 const Auth = () => {
   const location = useLocation();
@@ -100,6 +101,7 @@ const Auth = () => {
           const params = new URLSearchParams(location.search);
           const redirectTo = params.get("redirectTo");
           toast.success("Bon retour !");
+          trackEvent("user_logged_in");
           navigate(redirectTo && redirectTo.startsWith("/") ? redirectTo : "/", { replace: true });
         }
       } else {
@@ -111,6 +113,7 @@ const Auth = () => {
             toast.error(error.message);
           }
         } else {
+          trackEvent("user_signed_up");
           // Check if session was created (auto-confirm enabled)
           if (data?.session) {
             toast.success("Compte créé ! Bienvenue.");

@@ -3,6 +3,7 @@ import { Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
+import { trackEvent } from "@/lib/analytics";
 export default function PremiumSuccess() {
     const navigate = useNavigate();
     const { refetch } = useProfile();
@@ -10,6 +11,7 @@ export default function PremiumSuccess() {
     useEffect(() => {
         // Force refresh to update subscription status
         refetch();
+        trackEvent("subscription_completed");
     }, [refetch]);
 
     return (

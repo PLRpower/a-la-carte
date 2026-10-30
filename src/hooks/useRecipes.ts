@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Recipe, RecipeWithDetails, RecipeCategory, RecipeDifficulty } from '@/types/database';
@@ -213,14 +214,15 @@ export const useRecipes = (filters?: RecipeFilters) => {
     }
   };
 
-  const normalizeText = (str: string) =>
-    str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-  const recipes = searchQuery && allRecipes
-    ? allRecipes.filter(recipe =>
-      normalizeText(recipe.title).includes(normalizeText(searchQuery))
-    )
-    : allRecipes;
+  const recipes = useMemo(() => {
+    if (!searchQuery || !allRecipes) return allRecipes;
+    const normalizeText = (str: string) =>
+      str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const query = normalizeText(searchQuery);
+    return allRecipes.filter(recipe =>
+      normalizeText(recipe.title).includes(query)
+    );
+  }, [allRecipes, searchQuery]);
 
   return {
     recipes,

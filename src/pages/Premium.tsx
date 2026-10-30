@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 
 const Premium = () => {
     const navigate = useNavigate();
@@ -83,6 +84,8 @@ const Premium = () => {
                     setIsLoading(false);
                     return;
                 }
+
+                trackEvent("checkout_started", { plan: isAnnual ? "annual" : "monthly" });
 
                 const { data, error } = await supabase.functions.invoke('create-checkout-session', {
                     body: {

@@ -4,8 +4,7 @@ import {
   MealPlanSlot, 
   RecipeWithDetails 
 } from "@/types/database";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
   Clock, 
@@ -18,7 +17,6 @@ import {
   Sparkles, 
   Check, 
   Utensils, 
-  ChefHat, 
   GripVertical 
 } from "lucide-react";
 import {
@@ -31,7 +29,8 @@ import {
 import { RecipeImage } from "@/components/RecipeImage";
 import { useNavigate } from "react-router-dom";
 import { useStock } from "@/hooks/useStock";
-import { analyzeRecipeStock } from "@/lib/stock-matching";
+import { analyzeRecipeStock, RecipeIngredientLike } from "@/lib/stock-matching";
+import { CatalogRecipe } from "@/data/recipesCatalog";
 
 interface MealSlotCardProps {
   dateKey: string;
@@ -42,12 +41,11 @@ interface MealSlotCardProps {
   onRemove: (planId: string) => void;
   onUpdateServings: (planId: string, servings: number) => void;
   onMoveSlot: (fromPlanId: string, toDate: string, toSlot: MealPlanSlot) => void;
-  onSelectRecipeDetails?: (recipe: any) => void;
+  onSelectRecipeDetails?: (recipe: RecipeWithDetails | CatalogRecipe) => void;
 }
 
 export const MealSlotCard: React.FC<MealSlotCardProps> = ({
   dateKey,
-  dayName,
   slot,
   plan,
   onOpenAssign,
@@ -70,7 +68,7 @@ export const MealSlotCard: React.FC<MealSlotCardProps> = ({
   // Stock status calculation if recipe has ingredients
   const stockAnalysis = React.useMemo(() => {
     if (!recipe?.ingredients || recipe.ingredients.length === 0) return null;
-    return analyzeRecipeStock(recipe.ingredients as any, stock, servings / (recipe.servings || 2));
+    return analyzeRecipeStock(recipe.ingredients as unknown as RecipeIngredientLike[], stock, servings / (recipe.servings || 2));
   }, [recipe, stock, servings]);
 
   // Drag & Drop handlers

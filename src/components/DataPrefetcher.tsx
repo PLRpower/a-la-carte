@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { StockWithIngredient } from '@/types/database';
 
 /**
  * Ce composant gère le préchargement proactif des données essentielles 
