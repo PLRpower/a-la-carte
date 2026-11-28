@@ -6,7 +6,7 @@ const TermsOfService = () => {
     <LegalLayout
       title="Conditions Générales d'Utilisation et de Vente (CGU / CGV)"
       subtitle="Applicables aux utilisateurs et abonnés de la plateforme À la carte"
-      lastUpdated="27 septembre 2026"
+      lastUpdated="28 novembre 2026"
       activeTab="terms"
     >
       <div className="bg-muted/50 border border-border/70 rounded-xl p-4 text-xs text-muted-foreground space-y-1">
@@ -22,10 +22,10 @@ const TermsOfService = () => {
       <section className="space-y-3">
         <h2 className="text-xl font-bold font-serif text-foreground">Article 1 - Identification de l'Éditeur et Vendeur</h2>
         <ul className="list-disc pl-6 space-y-1">
-          <li><strong>Dénomination :</strong> [À la carte / Paul - À compléter]</li>
-          <li><strong>Forme juridique :</strong> [Entreprise Individuelle / SAS / SARL - À compléter]</li>
-          <li><strong>Siège social :</strong> [Adresse complète, France - À compléter]</li>
-          <li><strong>Numéro SIRET / RCS :</strong> [À compléter]</li>
+          <li><strong>Dénomination :</strong> Paul Thomas (À la carte)</li>
+          <li><strong>Forme juridique :</strong> Entreprise Individuelle (EI)</li>
+          <li><strong>Siège social :</strong> Strasbourg (67000), France</li>
+          <li><strong>Numéro RCS / SIREN :</strong> 130 717 028 R.C.S. Strasbourg (SIREN : 130 717 028)</li>
           <li><strong>Contact :</strong> <code>contact@alacarte.app</code></li>
         </ul>
       </section>

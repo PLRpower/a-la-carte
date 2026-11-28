@@ -5,7 +5,7 @@ const LegalNotice = () => {
     <LegalLayout
       title="Mentions Légales"
       subtitle="Conformément à la Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN)"
-      lastUpdated="27 septembre 2026"
+      lastUpdated="28 novembre 2026"
       activeTab="legal"
     >
       <section className="space-y-3">
@@ -15,13 +15,12 @@ const LegalNotice = () => {
           <code>https://alacarte.app</code> ou tout sous-domaine associé) sont édités par :
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li><strong>Nom / Dénomination sociale :</strong> [Paul / À la carte SAS ou EI - À compléter]</li>
-          <li><strong>Forme juridique :</strong> [Entreprise Individuelle / SAS / SARL - À compléter]</li>
-          <li><strong>Siège social :</strong> [Adresse postale complète, France - À compléter]</li>
-          <li><strong>Numéro d'immatriculation :</strong> [RCS / SIRET - À renseigner, ex: 123 456 789 00012]</li>
-          <li><strong>Numéro de TVA intracommunautaire :</strong> [FR XX 123456789 ou « Franchise en base de TVA (art. 293 B du CGI) »]</li>
+          <li><strong>Nom / Dénomination :</strong> Paul Thomas</li>
+          <li><strong>Forme juridique :</strong> Entreprise Individuelle (EI)</li>
+          <li><strong>Siège social :</strong> Strasbourg (67000), France</li>
+          <li><strong>Numéro d'immatriculation :</strong> 130 717 028 R.C.S. Strasbourg (SIREN : 130 717 028)</li>
+          <li><strong>TVA :</strong> TVA non applicable, art. 293 B du CGI (franchise en base de TVA)</li>
           <li><strong>Email de contact :</strong> contact@alacarte.app</li>
-          <li><strong>Téléphone :</strong> [Numéro de téléphone de contact - À compléter]</li>
         </ul>
       </section>
 
@@ -29,7 +28,7 @@ const LegalNotice = () => {
         <h2 className="text-xl font-bold font-serif text-foreground">2. Directeur de la publication</h2>
         <p>
           Le Directeur de la publication du site et de l'application est :{" "}
-          <strong>Paul [Nom de famille - À renseigner]</strong>, en qualité de fondateur / représentant légal.
+          <strong>Paul Thomas</strong>, en qualité de fondateur et représentant légal.
         </p>
         <p>Contact : <code>contact@alacarte.app</code></p>
       </section>

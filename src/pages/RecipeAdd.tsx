@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { reportError } from "@/lib/observability";
 import { RecipeForm, RecipeFormData } from "@/components/RecipeForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useIngredients } from "@/hooks/useIngredients";
@@ -73,7 +74,14 @@ const RecipeAdd = () => {
                             if (error || data?.error) {
                                 const errMsg = error?.message || data?.error;
                                 console.error('Scan processing error:', errMsg);
-                                setError("L'assistant n'a pas pu extraire toutes les données. Veuillez compléter manuellement.");
+                                reportError(new Error(errMsg || "Recipe scan failed"), {
+                                    feature: "recipe-scan",
+                                    fileType: rawFile.type,
+                                    fileSizeKB: Math.round(rawFile.size / 1024),
+                                    details: data?.details,
+                                });
+                                (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } }).umami?.track("recipe_scan_error", { reason: errMsg });
+                                setError(data?.error || "L'assistant n'a pas pu extraire toutes les données. Veuillez compléter manuellement.");
                                 setScanning(false);
                                 setScannedData({ imageFiles: [file] });
                                 return;
@@ -84,12 +92,19 @@ const RecipeAdd = () => {
 
                             if (recipes.length === 0) {
                                 console.error('Scan processing error: no recipes returned');
+                                reportError(new Error("Recipe scan returned 0 recipes"), {
+                                    feature: "recipe-scan",
+                                    fileType: rawFile.type,
+                                    fileSizeKB: Math.round(rawFile.size / 1024),
+                                });
+                                (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } }).umami?.track("recipe_scan_error", { reason: "empty_recipes" });
                                 setError("L'assistant n'a pas pu extraire toutes les données. Veuillez compléter manuellement.");
                                 setScanning(false);
                                 setScannedData({ imageFiles: [file] });
                                 return;
                             }
 
+                            (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } }).umami?.track("recipe_scan_success", { count: recipes.length });
                             const firstRecipe = recipes[0];
                             const remainingRecipes = recipes.slice(1);
 
@@ -106,6 +121,12 @@ const RecipeAdd = () => {
 
                         } catch (scanError: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                             console.error('Scan processing error:', scanError);
+                            reportError(scanError, {
+                                feature: "recipe-scan",
+                                fileType: rawFile.type,
+                                fileSizeKB: Math.round(rawFile.size / 1024),
+                            });
+                            (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } }).umami?.track("recipe_scan_error", { reason: "exception" });
                             setError("L'assistant n'a pas pu extraire toutes les données. Veuillez compléter manuellement.");
                             setScanning(false);
                             setScannedData({ imageFiles: [file] });
@@ -114,6 +135,7 @@ const RecipeAdd = () => {
                     reader.readAsDataURL(file);
                 } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
                     console.error('File reading error:', err);
+                    reportError(err, { feature: "recipe-scan", stage: "file_read" });
                     setError("Impossible de lire le fichier image.");
                     setScanning(false);
                 }

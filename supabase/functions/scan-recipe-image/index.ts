@@ -5,6 +5,30 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+async function notifyDiscordError(stage: string, details: string, meta?: Record<string, unknown>) {
+  const webhookUrl = Deno.env.get("DISCORD_WEBHOOK_URL");
+  if (!webhookUrl) return;
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{
+          title: `Erreur scan-recipe-image (${stage})`,
+          color: 0xe74c3c,
+          description: details.slice(0, 1800),
+          fields: meta
+            ? Object.entries(meta).map(([name, value]) => ({ name, value: String(value).slice(0, 256), inline: true }))
+            : [],
+          timestamp: new Date().toISOString(),
+        }],
+      }),
+    });
+  } catch (e) {
+    console.warn("Discord webhook failed:", e);
+  }
+}
+
 // Retry helper function
 async function fetchWithRetry(url: string, options: RequestInit, retries = 3, backoff = 1000) {
   let lastError: unknown;
@@ -54,8 +78,11 @@ serve(async (req) => {
       );
     }
 
-    // Clean base64 string (remove data:image/jpeg;base64, prefix if present)
-    const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+    // Extract real MIME type and strip data URI prefix (supports jpeg, png, webp, heic, etc.)
+    const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+    const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+    const base64Data = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+    const imageSizeKB = Math.round((base64Data.length * 3) / 4 / 1024);
 
     const systemPrompt = `You are a professional chef assistant with image recognition capabilities. Analyze the recipe image and extract ALL recipes found. Return ONLY valid JSON with this exact structure:
 {
@@ -87,11 +114,12 @@ IMPORTANT:
 - DO NOT use markdown formatting (no \`\`\`json blocks). Return RAW JSON only.`;
 
     const CANDIDATE_MODELS = [
-      "gemini-3.6-flash",
+      "gemini-2.5-flash",
       "gemini-2.5-flash-lite",
     ];
 
     let response: Response | null = null;
+    let usedModel = "";
     let lastError: unknown = null;
 
     for (const model of CANDIDATE_MODELS) {
@@ -105,9 +133,13 @@ IMPORTANT:
               contents: [{
                 parts: [
                   { text: systemPrompt },
-                  { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+                  { inline_data: { mime_type: mimeType, data: base64Data } }
                 ]
-              }]
+              }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.2,
+              },
             }),
           },
           2,
@@ -116,6 +148,7 @@ IMPORTANT:
 
         if (res.ok) {
           response = res;
+          usedModel = model;
           break;
         } else {
           const errBody = await res.text().catch(() => "");
@@ -129,28 +162,30 @@ IMPORTANT:
     }
 
     if (!response) {
-      console.error("All Gemini candidate models failed:", lastError);
+      const errMsg = lastError instanceof Error ? lastError.message : String(lastError);
+      console.error("All Gemini candidate models failed:", errMsg);
+      await notifyDiscordError("gemini_failed", errMsg, { mimeType, imageSizeKB: `${imageSizeKB} KB` });
       let userMessage = "L'assistant ne répond pas pour le moment. Veuillez réessayer plus tard.";
-      if (lastError instanceof Error && lastError.message.includes("429")) {
+      if (errMsg.includes("429")) {
         userMessage = "Le service est temporairement surchargé. Veuillez patienter quelques instants.";
       }
       return new Response(
-        JSON.stringify({ error: userMessage, details: lastError instanceof Error ? lastError.message : String(lastError) }),
+        JSON.stringify({ error: userMessage, details: errMsg }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     const data = await response.json();
+    const contentText: string | undefined = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+    if (!contentText) {
       console.error("Unexpected Gemini response format:", data);
+      await notifyDiscordError("empty_response", JSON.stringify(data), { model: usedModel, mimeType, imageSizeKB: `${imageSizeKB} KB` });
       return new Response(
         JSON.stringify({ error: "L'assistant n'a pas renvoyé de contenu exploitable. L'image est peut-être floue ou ne contient pas de recette lisible." }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const contentText = data.candidates[0].content.parts[0].text;
 
     // Clean up the response text to ensure it's valid JSON
     const jsonMatch = contentText.match(/\{[\s\S]*}/);
@@ -162,6 +197,7 @@ IMPORTANT:
     } catch (e) {
       console.error("JSON parse error:", e);
       console.error("Raw content:", contentText);
+      await notifyDiscordError("json_parse_error", `${e}\n\nRaw:\n${contentText.slice(0, 1200)}`, { model: usedModel, mimeType, imageSizeKB: `${imageSizeKB} KB` });
       return new Response(
         JSON.stringify({ error: "L'assistant a mal structuré sa réponse. Veuillez réessayer avec une photo plus claire." }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -169,8 +205,7 @@ IMPORTANT:
     }
 
     // Validate recipe structure slightly
-    if (!recipe.recipes && !recipe.ingredients) { // supporting both formats implicitly
-      // If it extracted something weird
+    if (!recipe.recipes && !recipe.ingredients) {
       console.warn("Extracted JSON seems valid but empty or wrong schema", recipe);
     }
 
@@ -179,6 +214,8 @@ IMPORTANT:
     });
   } catch (error) {
     console.error("Global Error Handler:", error);
+    const errMsg = error instanceof Error ? `${error.message}\n${error.stack || ""}` : String(error);
+    await notifyDiscordError("unhandled_exception", errMsg);
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Une erreur inconnue est survenue",
